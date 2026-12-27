@@ -24,6 +24,21 @@ I held back 5,000 training pictures to follow the progress. The 10,000 test pict
 
 All numbers are in `results.json`, and the page shows the full table.
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    D[50,000 training pictures] --> H[5,000 held back to follow progress]
+    D --> A[Move, flip, cover]
+    A --> R[Small ResNet]
+    H -->|checked after each round| R
+    R --> T[10,000 test pictures, used once]
+    T --> S[92.2% correct]
+    R --> O[model.onnx]
+    O --> B[index.html runs it in the browser]
+    P[Your photo, stays on your device] --> B
+```
+
 ## Run it
 
 ```bash
