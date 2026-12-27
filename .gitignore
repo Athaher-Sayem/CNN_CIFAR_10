@@ -1,0 +1,6 @@
+data/
+__pycache__/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+model.pt
