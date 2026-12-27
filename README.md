@@ -51,3 +51,7 @@ For a graphics card, first install PyTorch as described on [pytorch.org](https:/
 | `tests/` | run with `pytest` |
 
 The pictures are from [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) by Alex Krizhevsky, Vinod Nair and Geoffrey Hinton.
+
+## Licence
+
+[MIT](LICENSE).
