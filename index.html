@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is in this picture?</title>
+<meta name="description" content="A small neural network that tells ten kinds of animals and vehicles apart, running in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><rect width='4' height='4' fill='%23143d3a'/><rect x='1' y='1' width='1' height='1' fill='%23f2b33d'/><rect x='2' y='2' width='1' height='1' fill='%23f2b33d'/></svg>">
+<style>
+:root { --bg: #f3f5f1; --card: #fff; --ink: #14302e; --soft: #55696a; --line: #d3dbd5; --main: #0f6b62; --wrong-color: #d9822b; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1d1c; --card: #172a28; --ink: #e8f0ec; --soft: #a3b7b2; --line: #2c4441; --main: #4fbfae; --wrong-color: #d9822b; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+main { width: min(960px, 100% - 32px); margin: 0 auto; padding: 48px 0 64px; }
+h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 12px; }
+h2 { font-size: 24px; letter-spacing: -.01em; margin: 56px 0 8px; }
+p { max-width: 62ch; margin: 0 0 16px; color: var(--soft); }
+a { color: var(--main); }
+.demo { display: grid; grid-template-columns: 300px 1fr; gap: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-top: 28px; }
+.demo > * { min-width: 0; }
+#drop { position: relative; display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; }
+#drop:hover, #drop.over, #drop:focus-within { border-color: var(--main); }
+#drop input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+#drop canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 4px; }
+#drop strong { display: block; margin-top: 10px; color: var(--main); }
+#answer { font-size: 34px; font-weight: 700; letter-spacing: -.02em; text-transform: capitalize; min-height: 1.5em; }
+#bars { list-style: none; margin: 8px 0 24px; padding: 0; }
+#bars li { display: grid; grid-template-columns: 96px 1fr 44px; gap: 12px; align-items: center; padding: 5px 0; }
+#bars i { height: 12px; }
+#bars b { display: block; height: 100%; background: var(--main); border-radius: 0 4px 4px 0; }
+#bars span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+#samples { display: flex; flex-wrap: wrap; gap: 8px; }
+#samples button { padding: 0; border: 2px solid transparent; background: none; border-radius: 6px; cursor: pointer; line-height: 0; }
+#samples button:hover, #samples button:focus-visible { border-color: var(--main); outline: none; }
+#samples img { width: 48px; height: 48px; image-rendering: pixelated; border-radius: 4px; }
+#message { color: #b3261e; margin: 8px 0 0; }
+@media (prefers-color-scheme: dark) { #message { color: #ffb4ab; } }
+.scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+table { border-collapse: separate; border-spacing: 2px; font-size: 13px; width: 100%; min-width: 780px; }
+caption { text-align: left; padding-bottom: 8px; color: var(--soft); }
+th { font-weight: 500; padding: 4px; color: var(--soft); }
+tbody th { text-align: right; }
+td { text-align: center; padding: 8px 4px; font-variant-numeric: tabular-nums; border-radius: 3px; }
+tbody td { background: color-mix(in srgb, var(--wrong-color) var(--wrong, 0%), transparent); }
+tbody td.right { background: none; border: 1px solid var(--main); font-weight: 700; }
+@media (max-width: 760px) { .demo { grid-template-columns: 1fr; padding: 16px; } #drop canvas { width: 200px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>What is in this picture?</h1>
+  <p>A small neural network I trained to tell ten things apart: airplane, automobile, bird, cat, deer, dog, frog, horse, ship and truck. It runs in your browser. Your picture is not uploaded.</p>
+  <section class="demo" aria-label="Try it">
+    <label id="drop">
+      <canvas id="seen" width="32" height="32" role="img" aria-label="The picture as the network sees it"></canvas>
+      <strong>Choose or drop a picture</strong>
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <div>
+      <div id="answer" aria-live="polite">Loading…</div>
+      <ol id="bars"></ol>
+      <p>Or try one of these. They were not used for training.</p>
+      <div id="samples"></div>
+      <p id="message" role="alert"></p>
+    </div>
+  </section>
+  <p style="margin-top:16px">The network sees only 32 × 32 pixels, as shown. It knows nothing else, so a picture of a banana also gets one of the ten names, sometimes with a high number.</p>
+
+  <h2>Where it goes wrong</h2>
+  <p>It names <strong id="accuracy">…</strong> of 10,000 new pictures correctly. Each row below is 1,000 pictures of one thing. Darker orange means more mistakes.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Table of right and wrong answers"><table id="confusion"><caption>Row: what it was. Column: what the network said.</caption></table></div>
+  <p style="margin-top:24px"><a href="https://github.com/Athaher-Sayem/CNN_CIFAR_10">Code and explanation on GitHub</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
